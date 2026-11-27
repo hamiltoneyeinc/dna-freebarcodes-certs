@@ -1,14 +1,20 @@
 cff-version: 1.2.0
+type: software
 message: "If you use these verified FREE-divergence DNA barcode libraries or clean-room verifier, please cite this release."
 title: "Lab-Constrained FREE-Divergence DNA Barcode Libraries (dna-freebarcodes-certs)"
 authors:
   - family-names: Hamilton
     given-names: Christopher
     email: christopherhamiltonresearch@gmail.com
+    affiliation: "Independent Researcher"
 date-released: 2026-11-27
-version: "1.0.0"
+version: "1.0.1"
+doi: "10.5281/zenodo.24596442"
+repository-code: "https://github.com/hamiltoneyeinc/dna-freebarcodes-certs"
+url: "https://doi.org/10.5281/zenodo.24596442"
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
+abstract: "Ten independently verified FREE-divergence DNA barcode libraries beating Hawkins et al. (PNAS 2018) on all 10 of 10 tested (n, e) parameter pairs (n=6..10, e=1,2), shipped with a clean-room zero-dependency Python verifier."
 keywords:
   - DNA barcodes
   - FREE divergence

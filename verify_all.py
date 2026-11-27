@@ -342,20 +342,38 @@ def main() -> int:
         )
 
         if args.compare_dir is not None:
+            if not args.compare_dir.is_dir():
+                raise SystemExit(f"ERROR: --compare-dir does not exist or is not a directory: {args.compare_dir}")
             ref_p = args.compare_dir / f"barcodes{n}-{e}.txt"
-            if ref_p.exists():
-                ref_codes = [ln.strip() for ln in ref_p.read_text(encoding="ascii").splitlines() if ln.strip()]
-                r_res = verify_codebook(ref_codes, n, e)
-                if not r_res["passed"]:
-                    raise RuntimeError(f"Comparison file FAILED {ref_p.name}: {r_res['errors']}")
-                r_res["sha256"] = hashlib.sha256(ref_p.read_bytes()).hexdigest()
-                report["optional_comparison"][f"{n}-{e}"] = r_res
+            if not ref_p.is_file():
+                raise SystemExit(f"ERROR: Missing required upstream baseline file in --compare-dir: {ref_p}")
+            ref_codes, ref_fmt_errs = load_strict_library(ref_p, n)
+            if ref_fmt_errs:
+                raise SystemExit(f"ERROR: Strict format error in comparison file {ref_p.name}: {ref_fmt_errs}")
+            r_res = verify_codebook(ref_codes, n, e)
+            if not r_res["passed"]:
+                raise SystemExit(f"ERROR: Comparison file FAILED {ref_p.name}: {r_res['errors']}")
+            if r_res["count"] != pub_n:
+                raise SystemExit(
+                    f"ERROR: Comparison count mismatch for {ref_p.name}: observed {r_res['count']} != cited {pub_n}"
+                )
+            if res["count"] <= r_res["count"]:
+                raise SystemExit(
+                    f"ERROR: Candidate {n}-{e} ({res['count']}) does not strictly exceed comparison file ({r_res['count']})"
+                )
+            r_res["sha256"] = hashlib.sha256(ref_p.read_bytes()).hexdigest()
+            report["optional_comparison"][f"{n}-{e}"] = r_res
+            print(f"  [COMPARE PASS] {ref_p.name}: observed={r_res['count']} == cited={pub_n} (strictly beaten by {res['count']})")
+
+    if args.compare_dir is not None and len(report["optional_comparison"]) != len(pairs):
+        raise SystemExit(f"ERROR: Expected {len(pairs)} comparison files, verified {len(report['optional_comparison'])}")
 
     report["elapsed_s"] = round(time.monotonic() - t0, 2)
     if args.write_report is not None:
         args.write_report.parent.mkdir(parents=True, exist_ok=True)
         args.write_report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"DNA_FREEBARCODES_ALL_PASSED: 10/10 libraries + 8/8 tampers verified in {report['elapsed_s']}s")
+    cmp_note = f" + {len(report['optional_comparison'])}/{len(pairs)} upstream baseline files matched" if args.compare_dir is not None else ""
+    print(f"DNA_FREEBARCODES_ALL_PASSED: 10/10 libraries + 8/8 tampers{cmp_note} verified in {report['elapsed_s']}s")
     return 0
 
 
