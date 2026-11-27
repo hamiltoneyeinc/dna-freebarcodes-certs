@@ -1,0 +1,19 @@
+{
+  "title": "Lab-Constrained FREE-Divergence DNA Barcode Libraries (dna-freebarcodes-certs)",
+  "upload_type": "dataset",
+  "description": "Nine independently verified lab-constrained FREE-divergence DNA barcode libraries (e=2 for n=6..10; e=1 for n=6..9) matching the exact biochemical filters and disjoint decode-sphere specification of Hawkins et al. (PNAS 2018), improving 8 of 9 parameter pairs, with a zero-dependency clean-room Python verifier and technical report.",
+  "creators": [
+    {
+      "name": "Hamilton, Christopher",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "DNA barcodes",
+    "FREE divergence",
+    "indel-correcting codes",
+    "high-throughput sequencing",
+    "combinatorial verification"
+  ]
+}
