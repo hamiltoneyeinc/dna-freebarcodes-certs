@@ -23,6 +23,22 @@ Every candidate library below obeys all four Hawkins et al. biochemical filters 
 
 No claim of global optimality is made; each library is a constructive valid codebook under the matched Hawkins et al. (*PNAS* 2018) specification.
 
+## Lean 4 Kernel Verification (`v1.1.0`, Zero Mathlib)
+
+The standalone pure Lean 4 (`v4.33.1`, `Init` only — zero Mathlib, zero `sorry`, zero `native_decide`, standard axioms only) package in [`lean/`](lean/) formally proves:
+- `edit_spheres_disjoint`: universal radius-`e` standard Levenshtein edit-sphere disjointness whenever pairwise Levenshtein distance is at least `2e + 1`;
+- `isValidBarcodeLibrary_of_check`: exact soundness of the four Hawkins et al. (*PNAS* 2018) biochemical filters plus exact prefix-Levenshtein `d_FREE >= 2e + 1` and `levDist >= 2e + 1` DP checks;
+- Kernel-certified validity (all four biochemical filters + pairwise `d_FREE >= 2e + 1` and `levDist >= 2e + 1`) and cardinality gains over Hawkins et al. for 7 libraries: all five `e = 2` libraries `(6,2)` (`3 > 2`), `(7,2)` (`5 > 4`), `(8,2)` (`9 > 7`), `(9,2)` (`16 > 12`), `(10,2)` (`35 > 31`), plus `(6,1)` (`33 > 27`) and `(7,1)` (`78 > 67`).
+- **Scope boundary:** Because FREE divergence is a semimetric, pairwise `d_FREE >= 2e + 1` does not by itself imply FREE decode-sphere disjointness (see tamper test T7 `TTGCGT`/`GACAGG` in `verify_all.py`). Exhaustive FREE decode-sphere disjointness across all `4^n` DNA strings — and verification of the larger `(8,1)`, `(9,1)`, and `(10,1)` libraries — are certified by `verify_all.py`.
+
+```bash
+cd lean
+lake build
+lake env lean AxiomAudit.lean
+```
+
+Full axiom output across all 9 audited theorems is recorded in [`lean/AXIOM_AUDIT.txt`](lean/AXIOM_AUDIT.txt).
+
 ## Quick Standalone Verification (Python `3.10+`, ~6 seconds, zero dependencies)
 
 ```bash

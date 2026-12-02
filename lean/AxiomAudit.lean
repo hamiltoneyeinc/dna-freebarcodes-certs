@@ -1,0 +1,11 @@
+import DnaFreeBarcodesCerts
+
+#print axioms DnaFreeBarcodesCerts.isValidBarcodeLibrary_of_check
+#print axioms DnaFreeBarcodesCerts.edit_spheres_disjoint
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_6_2_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_7_2_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_8_2_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_9_2_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_10_2_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_6_1_certified
+#print axioms DnaFreeBarcodesCerts.Libraries.barcodes_7_1_certified

@@ -1,8 +1,9 @@
 {
   "title": "Lab-Constrained FREE-Divergence DNA Barcode Libraries (dna-freebarcodes-certs)",
   "upload_type": "software",
-  "version": "1.0.1",
-  "description": "Ten independently verified lab-constrained FREE-divergence DNA barcode libraries (n=6..10, e=1,2) matching 100% of the biochemical filters and exact disjoint decode-sphere specification of Hawkins et al. (PNAS 2018), strictly improving all 10 of 10 parameter pairs, shipped with a zero-dependency clean-room Python verifier and technical report. Code: MIT; barcode libraries and report: CC-BY-4.0.",
+  "version": "1.1.0",
+  "publication_date": "2026-11-30",
+  "description": "Ten independently verified lab-constrained FREE-divergence DNA barcode libraries (n=6..10, e=1,2) matching 100% of the biochemical filters and exact disjoint decode-sphere specification of Hawkins et al. (PNAS 2018), strictly improving all 10 of 10 parameter pairs. Release v1.1.0 adds a standalone zero-Mathlib Lean 4 (v4.33.1) kernel package (lean/DnaFreeBarcodesCerts; zero sorry, zero native_decide, standard axioms only) proving universal Levenshtein edit-sphere disjointness and kernel-certifying the four biochemical filters plus pairwise d_FREE >= 2e+1 and Levenshtein >= 2e+1 for all five e=2 libraries (n=6..10) plus (6,1) and (7,1); exhaustive FREE decode-sphere disjointness across all 4^n strings (and (8,1)-(10,1)) is certified by verify_all.py. Code/Lean: MIT; barcode libraries and report: CC-BY-4.0.",
   "creators": [
     {
       "name": "Hamilton, Christopher",
@@ -12,7 +13,7 @@
   "license": "mit",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/hamiltoneyeinc/dna-freebarcodes-certs/tree/v1.0.1",
+      "identifier": "https://github.com/hamiltoneyeinc/dna-freebarcodes-certs/tree/v1.1.0",
       "relation": "isSupplementTo",
       "scheme": "url"
     }
