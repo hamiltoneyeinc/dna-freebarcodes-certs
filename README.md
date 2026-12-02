@@ -1,12 +1,12 @@
 # Lab-Constrained FREE-Divergence DNA Barcode Libraries (`dna-freebarcodes-certs`)
 
-[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24596442-blue.svg)](https://doi.org/10.5281/zenodo.24596442)
+[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24596441-blue.svg)](https://doi.org/10.5281/zenodo.24596441)
 
-Ten independently verified DNA barcode libraries matching **100% of the biochemical filters and exact disjoint radius-$e$ FREE decode-sphere specification** of Hawkins, Jones, Finkelstein & Press (*PNAS* 2018, [`doi:10.1073/pnas.1802640115`](https://doi.org/10.1073/pnas.1802640115); PubMed fallback: [`PMID:29925596`](https://pubmed.ncbi.nlm.nih.gov/29925596/)), shipped alongside a zero-dependency, clean-room standalone Python verifier.
+Ten independently verified DNA barcode libraries matching **100% of the biochemical filters and exact disjoint radius-$`e`$ FREE decode-sphere specification** of Hawkins, Jones, Finkelstein & Press (*PNAS* 2018, [`doi:10.1073/pnas.1802640115`](https://doi.org/10.1073/pnas.1802640115); PubMed fallback: [`PMID:29925596`](https://pubmed.ncbi.nlm.nih.gov/29925596/)), shipped alongside a zero-dependency, clean-room standalone Python verifier.
 
 ## Verified Results Across All Ten $(n, e)$ Parameter Pairs (`10 of 10` Strict Gains)
 
-Every candidate library below obeys all four Hawkins et al. biochemical filters (`GC/AT <= gc_max(n)`, no `AAA`/`CCC`/`GGG`/`TTT` homopolymers, no `GGC` Illumina error motif, no non-overlapping 3-bp reverse-complement hairpins), satisfies pairwise `min d_FREE >= 2e + 1` and `min Levenshtein >= 2e + 1`, and has **0 decode-sphere overlaps across all $4^n$ length-$n$ DNA strings** (up to all $4^{10} = 1{,}048{,}576$ strings at $n=10$).
+Every candidate library below obeys all four Hawkins et al. biochemical filters (`GC/AT <= gc_max(n)`, no `AAA`/`CCC`/`GGG`/`TTT` homopolymers, no `GGC` Illumina error motif, no non-overlapping 3-bp reverse-complement hairpins), satisfies pairwise `min d_FREE >= 2e + 1` and `min Levenshtein >= 2e + 1`, and has **0 decode-sphere overlaps across all $4^n$ length-$`n`$ DNA strings** (up to all $4^{10} = 1{,}048{,}576$ strings at $n=10$).
 
 | Length $n$ | Errors $e$ | `gc_max` | Valid Universe | Hawkins et al. (*PNAS* 2018) | **This Release** | Gain | Min $d_{\text{FREE}}$ | Sphere Union | Overlaps | File |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -47,7 +47,7 @@ sha256sum -c SHA256SUMS
 python3 verify_all.py
 ```
 
-`verify_all.py` is authored cleanly from the published mathematical definition of FREE divergence ($d_{\mathrm{FREE}}(x,y) = \min(\min_j D(n,j), \min_i D(i,n))$) and prefix-alignment radius-$e$ sphere enumeration, cross-checked against brute-force DP over all $4^6 = 4{,}096$ length-6 words plus 8 exact-reason adversarial tamper tests (including semimetric sphere-overlap pairs at both $e=1$ and $e=2$ where $d_{\mathrm{FREE}} = 2e+1$ yet decode spheres still collide).
+`verify_all.py` is authored cleanly from the published mathematical definition of FREE divergence ($d_{\mathrm{FREE}}(x,y) = \min(\min_j D(n,j), \min_i D(i,n))$) and prefix-alignment radius-$`e`$ sphere enumeration, cross-checked against brute-force DP over all $4^6 = 4{,}096$ length-6 words plus 8 exact-reason adversarial tamper tests (including semimetric sphere-overlap pairs at both $e=1$ and $e=2$ where $d_{\mathrm{FREE}} = 2e+1$ yet decode spheres still collide).
 
 To compare directly against all 10 locally downloaded `hawkjo/freebarcodes` baseline files (`barcodes6-1.txt` .. `barcodes10-2.txt`, not redistributed here out of respect for the upstream repository's custom `LICENSE.pdf`; `--compare-dir` fails closed unless all 10 files exist, pass verification, and match the cited counts):
 
@@ -57,7 +57,7 @@ python3 verify_all.py --compare-dir /path/to/freebarcodes/barcodes
 
 ## Paper, Archive & Methodology Disclosure
 - Technical report: `paper/main.pdf`.
-- Permanent Zenodo archive: [`10.5281/zenodo.24596442`](https://doi.org/10.5281/zenodo.24596442).
+- Permanent Zenodo archive: [`10.5281/zenodo.24596441`](https://doi.org/10.5281/zenodo.24596441).
 - Methodology: Candidate search heuristics and verifiers were developed in a verifier-gated multi-model research workflow (not peer-reviewed); every library is exhaustively checked over all $4^n$ strings by the shipped clean-room `verify_all.py` and was cross-checked internally against a separate exhaustive reference implementation.
 
 ## Licenses & Contact

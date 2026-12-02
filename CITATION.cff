@@ -9,9 +9,9 @@ authors:
     affiliation: "Independent Researcher"
 date-released: 2026-11-30
 version: "1.1.0"
-doi: "10.5281/zenodo.24596442"
+doi: "10.5281/zenodo.24596441"
 repository-code: "https://github.com/hamiltoneyeinc/dna-freebarcodes-certs"
-url: "https://doi.org/10.5281/zenodo.24596442"
+url: "https://doi.org/10.5281/zenodo.24596441"
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
 abstract: "Ten independently verified FREE-divergence DNA barcode libraries beating Hawkins et al. (PNAS 2018) on all 10 of 10 tested (n, e) parameter pairs (n=6..10, e=1,2), shipped with a clean-room zero-dependency Python verifier and (v1.1.0) a standalone zero-Mathlib Lean 4 (v4.33.1) kernel certification package proving universal edit-sphere disjointness and kernel-certifying all 5 e=2 libraries (n=6..10) plus (6,1) and (7,1) with zero sorry and zero native_decide."
