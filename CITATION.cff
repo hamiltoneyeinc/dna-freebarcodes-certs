@@ -1,23 +1,26 @@
 cff-version: 1.2.0
 type: software
-message: "If you use these verified FREE-divergence DNA barcode libraries or clean-room verifier, please cite this release."
-title: "Lab-Constrained FREE-Divergence DNA Barcode Libraries (dna-freebarcodes-certs)"
+message: "Mixed-license release: verifier, Lean 4 package, and figure script are MIT; barcode libraries, tables, and manuscript are CC-BY-4.0. Please cite this release and its Zenodo DOI."
+title: "Larger Lab-Constrained FREE-Divergence DNA Barcode Libraries via Disjoint-Sphere Local Search and Exhaustive Independent Verification"
 authors:
   - family-names: Hamilton
     given-names: Christopher
+    orcid: "https://orcid.org/0009-0007-5367-8615"
     email: christopherhamiltonresearch@gmail.com
     affiliation: "Independent Researcher"
-date-released: 2026-11-30
-version: "1.1.0"
-doi: "10.5281/zenodo.24596441"
+date-released: 2026-12-17
+version: "1.2.0"
+doi: "10.5281/zenodo.25334771"
 repository-code: "https://github.com/hamiltoneyeinc/dna-freebarcodes-certs"
-url: "https://doi.org/10.5281/zenodo.24596441"
-license: MIT
-license-url: "https://opensource.org/licenses/MIT"
-abstract: "Ten independently verified FREE-divergence DNA barcode libraries beating Hawkins et al. (PNAS 2018) on all 10 of 10 tested (n, e) parameter pairs (n=6..10, e=1,2), shipped with a clean-room zero-dependency Python verifier and (v1.1.0) a standalone zero-Mathlib Lean 4 (v4.33.1) kernel certification package proving universal edit-sphere disjointness and kernel-certifying all 5 e=2 libraries (n=6..10) plus (6,1) and (7,1) with zero sorry and zero native_decide."
+url: "https://doi.org/10.5281/zenodo.25334771"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "DNA barcodes that label samples in a sequencing run must survive substitutions, insertions and deletions, and they must avoid sequences that are hard to synthesize or read. Hawkins et al. (2018) addressed both needs with FREE divergence, four biochemical filters and barcode libraries built by a greedy scan in alphabetical order. This paper gives larger libraries under the same specification. For every barcode length from 6 to 10 and for correction of one or two errors, local search finds more barcodes than the published library contains. The gain is 12.9% to 50.0% for two errors, with 35 instead of 31 barcodes at length 10. It is 3.4% to 22.2% for one error, with 1,968 instead of 1,903 barcodes at length 10. FREE divergence violates the triangle inequality, so a large pairwise distance does not guarantee unique decoding. Each library is therefore checked by enumeration of every decode sphere: no word lies in two spheres, and no barcode breaks a filter. The verifier is one Python program without dependencies. A Lean 4 package also proves the filters and the pairwise distances for seven of the ten libraries, but not the disjointness of FREE spheres. The library sizes are lower bounds on the maximum. No optimality is claimed, and no sequencing experiment was run."
 keywords:
   - DNA barcodes
   - FREE divergence
   - error-correcting codes
   - indel-correcting codes
+  - Lean 4
   - formal verification

@@ -1,0 +1,382 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{0071BC}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Larger Lab-Constrained FREE-Divergence DNA Barcode Libraries via Disjoint-Sphere Local Search and Exhaustive Independent Verification},
+  pdfauthor={Christopher Hamilton},
+  pdfsubject={Version 1.2.0, doi:10.5281/zenodo.25334771}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Larger Lab-Constrained FREE-Divergence DNA Barcode Libraries}
+\fancyhead[R]{\small C. Hamilton, v1.2.0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setlength{\tabcolsep}{5pt}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\dfree}{d_{\mathrm{FREE}}}
+\newcommand{\dlev}{d_{\mathrm{Lev}}}
+\newcommand{\gcmax}{g(n)}
+
+\title{Larger Lab-Constrained FREE-Divergence DNA Barcode Libraries via Disjoint-Sphere Local Search and Exhaustive Independent Verification}
+\author{Christopher Hamilton\\
+\small Independent Researcher\\
+\small ORCID \href{https://orcid.org/0009-0007-5367-8615}{0009-0007-5367-8615}\\
+\small \href{mailto:christopherhamiltonresearch@gmail.com}{\texttt{christopherhamiltonresearch@gmail.com}}}
+\date{December 17, 2026 (v1.2.0; first released November 27, 2026)\\[2pt]
+\small \doi{10.5281/zenodo.25334771}}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+DNA barcodes that label samples in a sequencing run must survive substitutions, insertions and deletions, and they must avoid sequences that are hard to synthesize or read. Hawkins et al.\ (2018) addressed both needs with FREE divergence, four biochemical filters and barcode libraries built by a greedy scan in alphabetical order. This paper gives larger libraries under the same specification. For every barcode length from 6 to 10 and for correction of one or two errors, local search finds more barcodes than the published library contains. The gain is 12.9\% to 50.0\% for two errors, with 35 instead of 31 barcodes at length 10. It is 3.4\% to 22.2\% for one error, with 1,968 instead of 1,903 barcodes at length 10. FREE divergence violates the triangle inequality, so a large pairwise distance does not guarantee unique decoding. Each library is therefore checked by enumeration of every decode sphere: no word lies in two spheres, and no barcode breaks a filter. The verifier is one Python program without dependencies. A Lean~4 package also proves the filters and the pairwise distances for seven of the ten libraries, but not the disjointness of FREE spheres. The library sizes are lower bounds on the maximum. No optimality is claimed, and no sequencing experiment was run.
+\end{abstract}
+
+\section{Introduction}
+
+High-throughput sequencing often mixes many samples in one run. Each molecule carries a short DNA barcode that identifies its sample, and the barcode is read with errors. Substitutions are the simple case. Insertions and deletions (indels) shift every later base, and because the barcode is followed by other sequence, the reader does not know where the damaged barcode ends. A useful barcode library must correct such errors without knowledge of the observed length.
+
+\citet{hawkins2018} solved this problem with the Filled/truncated Right End Edit (FREE) divergence, which compares words of equal length after the right end is filled or cut off. Their software builds a library by a greedy scan: it visits the words that pass four biochemical filters in alphabetical order and keeps each word whose decode sphere is still free \citep{freebarcodesrepo}. The scan is fast and reaches long barcodes, but an early choice is never revised. For short barcodes this leaves room for improvement, and each extra barcode is one more sample per run.
+
+This paper replaces the greedy scan with local search and keeps the specification unchanged. It contributes:
+\begin{itemize}
+  \item \textbf{Ten larger libraries.} Table~\ref{tab:sizes} covers lengths $n = 6,\dots,10$ and error radii $e = 1, 2$. Every library is larger than the published one, and together they hold 2,979 barcodes instead of 2,820.
+  \item \textbf{An exact verifier.} One Python program checks the filters, all pairwise distances and all decode spheres, and it must reject eight faulty libraries.
+  \item \textbf{A Lean 4 package.} Nine audited theorems cover seven of the ten libraries, with the limits stated in Section~\ref{sec:lean}.
+\end{itemize}
+
+\paragraph{Scope.} Each library size is a constructive lower bound on the maximum size under the matched specification. No optimality is claimed for any of them. The results concern the combinatorial design only: no barcode was synthesized or sequenced, and no decoding speed was measured.
+
+\section{Barcode Specification}
+
+\subsection{Biochemical Filters}
+
+A barcode is a word of length $n$ over $\{\texttt{A},\texttt{C},\texttt{G},\texttt{T}\}$. Table~\ref{tab:filters} lists the four filters of \citet{hawkins2018}. The first uses the integer limit
+\begin{equation}
+  \gcmax = \operatorname*{arg\,min}_{x \in \{0,\dots,n-1\}} \left| \frac{x}{n} - 0.6 \right|,
+  \label{eq:gc}
+\end{equation}
+which equals 4, 4, 5, 5 and 6 for $n = 6,\dots,10$; the minimizer is unique in each case. The nominal range is 40\% to 60\% GC. With integer counts the filter admits 2 to 4 GC bases at $n=6$, 3 or 4 at $n=7$, 3 to 5 at $n=8$, 4 or 5 at $n=9$, and 4 to 6 at $n=10$. This rounding follows the published software, so both sets of libraries draw on the same words.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lL{2.45in}lL{1.35in}@{}}
+\toprule
+Filter & Rule & Rejected word & Reason \\
+\midrule
+GC and AT balance & at most $\gcmax$ bases in $\{\texttt{G},\texttt{C}\}$ and at most $\gcmax$ in $\{\texttt{A},\texttt{T}\}$ & \texttt{GCGCGCGCG} & 9 GC bases, limit 5 \\
+Homopolymer & no \texttt{AAA}, \texttt{CCC}, \texttt{GGG} or \texttt{TTT} & \texttt{AAACGTCGT} & contains \texttt{AAA} \\
+Illumina motif & no \texttt{GGC} & \texttt{AACGGC} & contains \texttt{GGC} \\
+Hairpin & no triplet followed, without overlap, by its reverse complement & \texttt{AACGTT} & \texttt{AAC} then \texttt{GTT} \\
+\bottomrule
+\end{tabular}
+\caption{The four biochemical filters, each with a word that it rejects. The hairpin rule compares the triplet at position $i$ with every triplet at position $j \ge i+3$. The rejected words are test cases of the verifier.}
+\label{tab:filters}
+\end{table}
+
+\subsection{FREE Divergence}
+
+Let $D(i,j)$ be the Levenshtein distance \citep{levenshtein1966} between the first $i$ letters of $x$ and the first $j$ letters of $y$. For words of equal length $n$,
+\begin{equation}
+  \dfree(x,y) = \min\left( \min_{0 \le j \le n} D(n,j),\; \min_{0 \le i \le n} D(i,n) \right),
+  \qquad
+  \dlev(x,y) = D(n,n).
+  \label{eq:free}
+\end{equation}
+One of the two words may thus lose a part of its right end at no cost. The value $D(n,n)$ is one of the terms in the minimum, so $\dfree \le \dlev$ always holds. The radius-$e$ decode sphere of a barcode $c$ is the set
+\begin{equation}
+  B_e(c) = \{\, w \in \{\texttt{A},\texttt{C},\texttt{G},\texttt{T}\}^n : \dfree(c,w) \le e \,\}.
+  \label{eq:sphere}
+\end{equation}
+
+A library $C$ is \emph{valid} for $(n,e)$ if every barcode passes the four filters, every two barcodes satisfy $\dfree \ge 2e+1$ and $\dlev \ge 2e+1$, and the decode spheres are pairwise disjoint. The last condition makes decoding unique: any observed word within $e$ errors of a barcode belongs to exactly one sphere.
+
+\section{Why Distance Fails}
+\label{sec:semimetric}
+
+In a metric space the distance condition would imply disjoint spheres. FREE divergence is only a semimetric, because the triangle inequality can fail. Consider \texttt{TTGCGT} and \texttt{GACAGG} at $n=6$ and $e=2$. Both pass the filters, and $\dfree = \dlev = 5 = 2e+1$. Yet Table~\ref{tab:shared} shows five words within two errors of both. If one of them is observed, the decoder cannot tell which barcode was sent.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lL{2.65in}L{2.65in}@{}}
+\toprule
+Shared word & Two edits from \texttt{TTGCGT} & Two edits from \texttt{GACAGG} \\
+\midrule
+\texttt{GTGCAG} & prefix \texttt{TTGCG}: first \texttt{T} to \texttt{G}, insert \texttt{A} & prefix \texttt{GACAG}: insert \texttt{T}, first \texttt{A} to \texttt{G} \\
+\texttt{TAGCAG} & prefix \texttt{TTGCG}: second \texttt{T} to \texttt{A}, insert \texttt{A} & prefix \texttt{GACAG}: first \texttt{G} to \texttt{T}, insert \texttt{G} \\
+\texttt{TGGCAG} & prefix \texttt{TTGCG}: second \texttt{T} to \texttt{G}, insert \texttt{A} & prefix \texttt{GACAG}: insert \texttt{T}, first \texttt{A} to \texttt{G} \\
+\texttt{TTACAG} & prefix \texttt{TTGCG}: first \texttt{G} to \texttt{A}, insert \texttt{A} & prefix \texttt{GACAG}: insert \texttt{T}, first \texttt{G} to \texttt{T} \\
+\texttt{TTGACA} & prefix \texttt{TTGC}: insert \texttt{A} twice & prefix \texttt{GACA}: insert \texttt{T} twice \\
+\bottomrule
+\end{tabular}
+\caption{All words that lie within FREE divergence 2 of both \texttt{TTGCGT} and \texttt{GACAGG}, although the two barcodes are at distance 5. Each edit script starts from a prefix of the barcode; the remaining right end is cut off at no cost.}
+\label{tab:shared}
+\end{table}
+
+The cause is visible in the table. Each route to a shared word discards the last one or two letters of both barcodes. A direct path from one barcode to the other would have to restore the discarded letters, and that costs extra edits. The same effect occurs inside a full library. The word \texttt{ACGACTCTA} passes all filters and has $\dfree \ge 3$ from each of the 596 barcodes of the $(9,1)$ library, but its radius-1 sphere overlaps the sphere of a barcode that is already present. Exact sphere checks are therefore mandatory. The published software handles this point correctly: it tests the full decode sphere of each new word.
+
+\section{Ten Larger Libraries}
+
+\subsection{Codebook Sizes}
+
+Table~\ref{tab:sizes} compares the ten libraries with the files that ship in the repository of \citet{freebarcodesrepo}. Each new library is strictly larger. For $e=2$ the sizes are 3, 5, 9, 16 and 35 instead of 2, 4, 7, 12 and 31. For $e=1$ they are 33, 78, 236, 596 and 1,968 instead of 27, 67, 213, 554 and 1,903. The valid words are the words that pass the four filters, so they form the search space for both methods.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & $e$ & Valid & Published & New & Gain & Min.\ $d$ & Covered & Share & Overlaps \\
+\midrule
+6  & 2 & 2,586   & 2     & \textbf{3}     & $+1$ (50.0\%)  & 5 & 1,510   & 36.9\% & 0 \\
+7  & 2 & 6,964   & 4     & \textbf{5}     & $+1$ (25.0\%)  & 5 & 3,895   & 23.8\% & 0 \\
+8  & 2 & 31,248  & 7     & \textbf{9}     & $+2$ (28.6\%)  & 5 & 10,457  & 16.0\% & 0 \\
+9  & 2 & 80,462  & 12    & \textbf{16}    & $+4$ (33.3\%)  & 5 & 25,911  & 9.9\%  & 0 \\
+10 & 2 & 360,994 & 31    & \textbf{35}    & $+4$ (12.9\%)  & 5 & 77,399  & 7.4\%  & 0 \\
+\midrule
+6  & 1 & 2,586   & 27    & \textbf{33}    & $+6$ (22.2\%)  & 3 & 1,509   & 36.8\% & 0 \\
+7  & 1 & 6,964   & 67    & \textbf{78}    & $+11$ (16.4\%) & 3 & 4,302   & 26.3\% & 0 \\
+8  & 1 & 31,248  & 213   & \textbf{236}   & $+23$ (10.8\%) & 3 & 15,245  & 23.3\% & 0 \\
+9  & 1 & 80,462  & 554   & \textbf{596}   & $+42$ (7.6\%)  & 3 & 43,651  & 16.7\% & 0 \\
+10 & 1 & 360,994 & 1,903 & \textbf{1,968} & $+65$ (3.4\%)  & 3 & 165,431 & 15.8\% & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Library sizes under the matched specification of \citet{hawkins2018}. \emph{Valid} counts the words that pass the filters; \emph{Published} and \emph{New} count barcodes. The minimum distance $d$ is the same for $\dfree$ and $\dlev$ and equals the required $2e+1$ in every row. \emph{Covered} is the number of words in the union of all decode spheres, and \emph{Share} relates it to all $4^n$ words. No word lies in two spheres. All sizes are lower bounds on the maximum.}
+\label{tab:sizes}
+\end{table}
+
+Figure~\ref{fig:sizes} shows the pattern. For $e=1$ the relative gain falls steadily with length, from 22.2\% to 3.4\%, while the absolute gain rises from 6 to 65 barcodes. For $e=2$ the libraries are so small that one barcode changes the percentage strongly; the step from 2 to 3 barcodes is already a gain of 50\%. The absolute numbers are the more useful measure there.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_library_sizes.pdf}
+\caption{Size of the published libraries and of the libraries in this paper, for barcode lengths 6 to 10 and $e = 1, 2$ correctable errors. (a)~Number of barcodes on a logarithmic axis; each label gives the published size and the new size. (b)~Relative gain. All ten libraries are larger than the published ones under the same filters and the same sphere condition.}
+\label{fig:sizes}
+\end{figure}
+
+The libraries are plain text files in the directory \lean{candidates/}, one barcode per line. Table~\ref{tab:small} prints the three smallest in full, so that a reader can test them by hand.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrL{4.9in}@{}}
+\toprule
+$(n,e)$ & Size & Barcodes \\
+\midrule
+$(6,2)$ & 3 & \texttt{CAACCA} \texttt{GGAGGT} \texttt{TTCTTG} \\
+$(7,2)$ & 5 & \texttt{AATCCGC} \texttt{CCAAGAA} \texttt{CCTTCTT} \texttt{GAGGTGT} \texttt{TTGGACA} \\
+$(8,2)$ & 9 & \texttt{AACGCTCC} \texttt{ACCGGAAG} \texttt{CAATAACC} \texttt{CCATTGTG} \texttt{GAGAATGG} \texttt{GTTATTCC} \texttt{TGCCACAC} \texttt{TGGTCGGT} \texttt{TTAAGAGG} \\
+\bottomrule
+\end{tabular}
+\caption{The three smallest libraries in full. Each corrects any two errors. The published libraries for the same parameters hold 2, 4 and 7 barcodes.}
+\label{tab:small}
+\end{table}
+
+\subsection{Search Method}
+
+The search treats library design as sphere packing. Each valid word is a candidate, and two candidates conflict if their decode spheres intersect. The start solution takes candidates in order of increasing sphere size, because a small sphere blocks fewer others. Iterated local search then improves the solution with three moves. A $(1,2)$-swap removes one barcode and inserts two. A tabu walk moves between solutions of equal size and forbids the immediate return. A ruin-and-recreate step removes all barcodes in a local region and fills the cavity again.
+
+The search program and its logs are not part of the archive, so the search itself cannot be repeated from this release. The claims do not depend on it. A library is valid or not regardless of how it was found, and the verifier decides this from the text files alone.
+
+\subsection{Sphere Occupancy}
+
+The decode spheres cover only a part of the $4^n$ words. Figure~\ref{fig:occupancy} shows that the covered share falls with length, from 36.9\% to 7.4\% for $e=2$ and from 36.8\% to 15.8\% for $e=1$. A sphere holds between 503 and 2,211 words on average for $e=2$, but only 46 to 84 words for $e=1$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_sphere_occupancy.pdf}
+\caption{Use of the word space by the ten libraries. (a)~Share of all $4^n$ words that lie in some decode sphere; these words decode to exactly one barcode. (b)~Mean number of words per sphere on a logarithmic axis. The large spheres for $e=2$ (upper curve) explain why those libraries have so few barcodes.}
+\label{fig:occupancy}
+\end{figure}
+
+Two readings of this figure should be avoided. The uncovered share is not free space for more barcodes, since a new sphere must fit into it without any overlap and its center must pass the filters. The covered share is also not a bound on library size. A proof that a library cannot be extended at all, or cannot be replaced by a larger one, needs a separate argument that this paper does not give.
+
+\section{Verification}
+
+\subsection{Python Verifier}
+
+The program \lean{verify_all.py} was written from the published definition of FREE divergence and contains no code from the original software. It uses only the standard library and needs about six seconds for all ten libraries. It performs four checks on each library:
+\begin{enumerate}
+  \item \textbf{File format.} Every line is a word of length $n$ over the four letters, without duplicates, spaces or blank lines.
+  \item \textbf{Filters.} Every barcode passes the four filters of Table~\ref{tab:filters}.
+  \item \textbf{Distances.} For up to 650 barcodes the program computes $\dfree$ and $\dlev$ for all pairs. For the $(10,1)$ library, which has 1,935,528 pairs, it enumerates the radius-2 FREE sphere of each barcode and finds no other barcode in it. This proves $\dfree \ge 3$ and hence $\dlev \ge 3$.
+  \item \textbf{Spheres.} The program enumerates all words of every decode sphere by recursion over prefix alignments and records the owner of each word. A second owner would be an overlap. This settles the question for all $4^n$ words, up to $4^{10} = 1{,}048{,}576$, because a word in no sphere cannot be in two.
+\end{enumerate}
+
+In the third check the bound of 3 for the $(10,1)$ library is attained. The barcodes \texttt{ACGAATTACC} and \texttt{ACGAATTGTG} differ only in their last three letters, so both distances are at most 3, and the check shows that they are at least 3.
+
+The verifier also tests itself. It compares the sphere enumeration with brute-force dynamic programming over all $4^6 = 4{,}096$ words, for three centers and both radii. It then runs the eight tests in Table~\ref{tab:tampers} and stops unless each faulty library is rejected for the expected reason. The last two tests matter most, since a verifier that checked only distances would accept both libraries.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}llL{2.75in}l@{}}
+\toprule
+Test & $(n,e)$ & Faulty library & Reason for rejection \\
+\midrule
+T1 & $(9,2)$ & the $(9,2)$ library with its first barcode repeated & duplicate \\
+T2 & $(9,2)$ & \texttt{GCGCGCGCG} & GC count \\
+T3 & $(9,2)$ & \texttt{AAACGTCGT} & homopolymer \texttt{AAA} \\
+T4 & $(6,2)$ & \texttt{AACGGC} & motif \texttt{GGC} \\
+T5 & $(6,2)$ & \texttt{AACGTT} & hairpin \\
+T6 & $(6,2)$ & \texttt{ACGTNX} & invalid symbol \\
+T7 & $(6,2)$ & \texttt{TTGCGT} and \texttt{GACAGG}, with $\dfree = 5$ & sphere overlap \\
+T8 & $(9,1)$ & the $(9,1)$ library plus \texttt{ACGACTCTA}, with $\min \dfree = 3$ & sphere overlap \\
+\bottomrule
+\end{tabular}
+\caption{The eight faulty libraries that the verifier must reject. T7 and T8 meet the distance condition and fail only because two decode spheres share words.}
+\label{tab:tampers}
+\end{table}
+
+\subsection{Lean 4 Package}
+\label{sec:lean}
+
+The directory \lean{lean/} holds a package for Lean~4.33.1 \citep{demoura2021lean4}. It uses only the core library \texttt{Init}, without Mathlib, \texttt{sorry} or \lean{native_decide}. Table~\ref{tab:lean} lists its nine audited theorems. The first states that the executable checker is sound: if it returns true, all barcodes pass the filters and all pairs satisfy both distance conditions. Seven theorems apply the checker to concrete libraries by kernel evaluation and compare their length with the published size. The remaining one is a general statement about edit spheres.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.2in}rL{2.65in}l@{}}
+\toprule
+Theorem & Line & Statement & Axioms \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{File} \texttt{lean/DnaFreeBarcodesCerts/Defs.lean}} \\
+\lean{isValidBarcodeLibrary_of_check} & 180 & checker is sound for filters and distances & two \\
+\lean{edit_spheres_disjoint} & 235 & edit spheres of radius $e$ are disjoint if the centers are not within $2e$ edits & three \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{File} \texttt{lean/DnaFreeBarcodesCerts/Libraries.lean}} \\
+\lean{barcodes_6_2_certified}  & 21  & $(6,2)$ library is valid, $3 > 2$ & two \\
+\lean{barcodes_7_2_certified}  & 35  & $(7,2)$ library is valid, $5 > 4$ & two \\
+\lean{barcodes_8_2_certified}  & 53  & $(8,2)$ library is valid, $9 > 7$ & two \\
+\lean{barcodes_9_2_certified}  & 78  & $(9,2)$ library is valid, $16 > 12$ & two \\
+\lean{barcodes_10_2_certified} & 122 & $(10,2)$ library is valid, $35 > 31$ & two \\
+\lean{barcodes_6_1_certified}  & 164 & $(6,1)$ library is valid, $33 > 27$ & two \\
+\lean{barcodes_7_1_certified}  & 252 & $(7,1)$ library is valid, $78 > 67$ & two \\
+\bottomrule
+\end{tabular}
+\caption{The nine audited Lean theorems. Here \emph{valid} covers the filters and both pairwise distances, but not sphere disjointness. The entry \emph{two} means \texttt{propext} and \texttt{Quot.sound}; the entry \emph{three} adds \texttt{Classical.choice}.}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Limits of the proofs.} Three limits apply. First, the package does not prove that FREE decode spheres are disjoint for any library, and by Section~\ref{sec:semimetric} the proved distances do not imply it. That claim rests on \lean{verify_all.py}. Second, \lean{edit_spheres_disjoint} concerns ordinary edits, expressed by an inductive relation. No lemma links this relation to the distances that the checker computes, so the theorem is not applied to the seven libraries. Third, the libraries for $(8,1)$, $(9,1)$ and $(10,1)$ have no Lean theorem. The limit $\gcmax$ also enters as a table of the values from Equation~\eqref{eq:gc}, and the published sizes enter as plain numbers.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The following commands run from the repository root. They check file integrity, verify all ten libraries, build the Lean package with its axiom report, and rebuild the figures and this paper. Python 3.10 or later is required.
+
+\begin{small}
+\begin{verbatim}
+sha256sum -c --strict SHA256SUMS
+python3 verify_all.py
+(cd lean && lake build && lake env lean AxiomAudit.lean)
+python3 paper/make_figures.py
+(cd paper && export SOURCE_DATE_EPOCH=1797465600 && pdflatex main &&
+  bibtex main && pdflatex main && pdflatex main)
+\end{verbatim}
+\end{small}
+
+\noindent The figure script needs NumPy and Matplotlib. Before it draws, it recomputes every entry of Table~\ref{tab:sizes} except the published sizes, including all pairwise distances of the $(10,1)$ library and the numbers of valid words, which the verifier does not report. It builds the spheres by a different method, a walk over prefixes with one row of the distance table per step. It also compares the seven Lean libraries with the text files and stops on any disagreement with this paper.
+
+\paragraph{Comparison with the published files.} The baseline files are not bundled, because the original repository has its own license. The verifier can read them from a local copy. It demands a newline at the end of each file, however, and the published files (copy of November 2026) do not have one, so it rejects them in their original form. The following commands add the newline to a working copy first:
+
+\begin{small}
+\begin{verbatim}
+mkdir baseline && cp /path/to/freebarcodes/barcodes/*.txt baseline/
+for f in baseline/*.txt; do [ -z "$(tail -c1 "$f")" ] || echo >> "$f"; done
+python3 verify_all.py --compare-dir baseline
+\end{verbatim}
+\end{small}
+
+\noindent The comparison stops unless all ten files are present, pass every check and have the sizes cited in Table~\ref{tab:sizes}. A separate line count of the same copy agrees with all ten cited sizes.
+
+\section{Related Work}
+
+\paragraph{Error-correcting barcodes.} \citet{hamady2008} used Hamming codes to correct substitutions in barcoded primers. Such codes do not handle indels. \citet{faircloth2012} designed tags by edit distance, the natural metric for indels \citep{levenshtein1966}. \citet{buschmann2013} observed that the end of a barcode inside a longer read is unknown and introduced the Sequence-Levenshtein distance for this case. \citet{hawkins2018} defined FREE divergence and released software and libraries, also for longer barcodes. The present paper changes only the search for the library; the specification, the filters and the baseline are theirs.
+
+\paragraph{DNA codes.} The question of how many words fit under distance and composition constraints has a long history in coding theory. \citet{king2003} gave bounds for DNA codes with constant GC content, and \citet{limbachiya2016} survey the field. The bounds of \citet{king2003} concern Hamming distance and do not apply to the libraries studied here. This paper gives no upper bound for the matched specification.
+
+\section{Conclusion and Discussion}
+
+Local search improves on the alphabetical greedy scan for all ten parameter pairs. The greedy libraries at these lengths are therefore not of maximum size, and at least 3.4\% more barcodes are possible in every case. In practice the gain counts where barcode length is limited and the number of samples is just above the published size: at $(10,2)$, for example, four more samples fit into one run without longer barcodes.
+
+The semimetric property deserves attention beyond this paper. Any library that is designed by pairwise FREE divergence alone can contain barcodes with overlapping spheres, and a check of distances will not reveal it. The two examples in Section~\ref{sec:semimetric} can serve as tests for other software.
+
+Several limits remain. The lengths are short, whereas the published software also provides libraries for longer barcodes. The filters are inherited and were not revised for newer chemistry. Upper bounds are missing, so the distance to the optimum is unknown. A formal proof of sphere disjointness would remove the trust in the Python verifier; it requires a verified sphere enumeration in Lean and is the natural next step.
+
+\section*{Version History}
+
+\begin{itemize}
+  \item \textbf{v1.2.0} (December 17, 2026), \doi{10.5281/zenodo.25334771}. Full rewrite with two figures, a description of the Lean package and the corrections in Table~\ref{tab:corrections}. The ten libraries, the verifier and the Lean proofs are unchanged.
+  \item \textbf{v1.1.0} (November 30, 2026), \doi{10.5281/zenodo.24755039}. Added the Lean~4 package.
+  \item \textbf{v1.0.1} (November 2026), \doi{10.5281/zenodo.24598974}. Maintenance release.
+  \item \textbf{v1.0.0} (November 27, 2026), \doi{10.5281/zenodo.24596442}. First release.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}L{1.1in}L{2.35in}L{2.75in}@{}}
+\toprule
+Topic & v1.1.0 text & Correction in v1.2.0 \\
+\midrule
+Comparison command & the README applies \texttt{-{}-compare-dir} to the downloaded files & the files lack a final newline and are rejected; Section~\ref{sec:repro} gives the extra step \\
+Distance at $(10,1)$ & listed as a computed minimum of 3 & the verifier proves only $\ge 3$ and then prints 3; an explicit pair now shows equality \\
+Edit-sphere theorem & the README states it for pairwise Levenshtein distance & it is stated for an inductive edit relation that is not linked to the computed distance \\
+Lean axioms & a source comment names two axioms for the whole package & \lean{edit_spheres_disjoint} also uses \texttt{Classical.choice}, as the axiom report shows \\
+Semimetric example & valid words lie at distance 3 from every barcode & the distance is at least 3 from every barcode \\
+Valid words & listed without a program that computes them & \lean{paper/make_figures.py} now recomputes them \\
+Sphere self-test & cross-checked over all 4,096 words & true for three centers and two radii, as now stated \\
+Lean package & absent from the manuscript, which kept the November 27 date & Table~\ref{tab:lean} lists all nine audited theorems \\
+Search program & described, with no note on availability & not archived, as now stated \\
+Reference check & a separate internal verifier found no discrepancy & that program is not archived, so no claim here relies on it \\
+\bottomrule
+\end{tabular}
+\caption{Corrections to the v1.1.0 manuscript and its documentation. None of them changes a library or a library size.}
+\label{tab:corrections}
+\end{table}
+
+\section*{Availability}
+
+The source repository is \url{https://github.com/hamiltoneyeinc/dna-freebarcodes-certs}. This version is assigned Zenodo DOI \doi{10.5281/zenodo.25334771}, and the concept DOI \doi{10.5281/zenodo.24596441} resolves to the latest version. The verifier, the Lean package and the figure script are released under the MIT License (file \texttt{LICENSE}). The barcode libraries, the tables and this manuscript are released under CC-BY-4.0 (file \texttt{LICENSE-DATA}). No source code or data file of the original \texttt{freebarcodes} software is redistributed.
+
+\section*{Acknowledgments}
+
+The author thanks John Hawkins, Stephen Jones, Ilya Finkelstein and William Press for the specification, the open software and the published libraries on which this work rests. Cloud-hosted AI systems assisted with search heuristics, verifier code and drafting. The author takes full responsibility for all claims and artifacts. This paper has not been formally peer reviewed.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
