@@ -3,7 +3,7 @@
 **Author:** Christopher Hamilton (Independent Researcher, ORCID [0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615))  
 **Contact:** `christopherhamiltonresearch@gmail.com`  
 **Zenodo DOI (`v1.2.0`):** [`10.5281/zenodo.25334771`](https://doi.org/10.5281/zenodo.25334771) (Concept DOI: [`10.5281/zenodo.24596441`](https://doi.org/10.5281/zenodo.24596441); previous `v1.1.0`: [`10.5281/zenodo.24755039`](https://doi.org/10.5281/zenodo.24755039))  
-**Preprint PDF (10 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `7f5af3a1945fd60a98f54b16b8c00743dc11dce6e6d0a1b1833532d896b87461`; [LaTeX source](paper/main.tex), [bibliography](paper/references.bib), [figure script](paper/make_figures.py))
+**Preprint PDF (10 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `16e1e0ed2b46de96e15d4eb7200cf6dcf7ec4079db65dba8ecfa53c42dc4f2a5`; [LaTeX source](paper/main.tex), [bibliography](paper/references.bib), [figure script](paper/make_figures.py))
 
 ## Abstract
 
@@ -46,7 +46,7 @@ lake env lean AxiomAudit.lean
 sha256sum -c --strict SHA256SUMS
 python3 verify_all.py
 python3 paper/make_figures.py
-(cd paper && SOURCE_DATE_EPOCH=1797465600 pdflatex main && bibtex main && pdflatex main && pdflatex main)
+(cd paper && export SOURCE_DATE_EPOCH=1797465600 && pdflatex main && bibtex main && pdflatex main && pdflatex main)
 ```
 
 To compare against locally downloaded `hawkjo/freebarcodes` baseline files (not redistributed here), note that the upstream files lack a trailing newline required by `verify_all.py`; append a trailing newline to a working copy first:
@@ -69,3 +69,16 @@ python3 verify_all.py --compare-dir baseline
 - **Verifier, Lean 4 package, and figure script (`verify_all.py`, `lean/`, `paper/make_figures.py`):** MIT License ([LICENSE](LICENSE)).
 - **Barcode libraries, tables, and manuscript (`candidates/`, `paper/main.pdf`):** CC-BY-4.0 ([LICENSE-DATA](LICENSE-DATA)).
 - **Contact:** Christopher Hamilton (`christopherhamiltonresearch@gmail.com`).
+
+## Citation (BibTeX)
+
+```bibtex
+@software{hamilton2026freebarcodes,
+  author  = {Hamilton, Christopher},
+  title   = {Larger Lab-Constrained FREE-Divergence DNA Barcode Libraries via Disjoint-Sphere Local Search and Exhaustive Independent Verification},
+  year    = {2026},
+  version = {1.2.0},
+  doi     = {10.5281/zenodo.25334771},
+  url     = {https://github.com/hamiltoneyeinc/dna-freebarcodes-certs}
+}
+```

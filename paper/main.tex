@@ -265,6 +265,7 @@ T8 & $(9,1)$ & the $(9,1)$ library plus \texttt{ACGACTCTA}, with $\min \dfree = 
 
 The directory \lean{lean/} holds a package for Lean~4.33.1 \citep{demoura2021lean4}. It uses only the core library \texttt{Init}, without Mathlib, \texttt{sorry} or \lean{native_decide}. Table~\ref{tab:lean} lists its nine audited theorems. The first states that the executable checker is sound: if it returns true, all barcodes pass the filters and all pairs satisfy both distance conditions. Seven theorems apply the checker to concrete libraries by kernel evaluation and compare their length with the published size. The remaining one is a general statement about edit spheres.
 
+\newpage
 \begin{table}[!htbp]
 \centering
 \footnotesize
